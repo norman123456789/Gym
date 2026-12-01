@@ -1,12 +1,19 @@
 # Gym Log
 
-A simple, installable gym tracker. Log exercises with per-set weight and reps, add notes on how you felt, and look back at last time when you pick the exercise again. Data is stored on the device (localStorage) with JSON export/import for backups.
+Installable gym tracker: per-set weight and reps, notes on how you felt, last-time lookup, personal bests, and friends who can see each other's stats.
 
-## Use on iPhone
-Open the hosted link in Safari, tap Share, then Add to Home Screen.
+Static site (no build step). Accounts, workouts and friends live in Supabase; the app also keeps a local copy so it opens offline.
 
-## Deploy (Cloudflare Pages)
-Static site, no build step. Build command: none. Output directory: `/`.
+## Setup
+1. Create a free project at supabase.com.
+2. SQL Editor > New query > paste all of `schema.sql` > Run.
+3. Authentication > Email Templates > Magic Link: add `Your code: {{ .Token }}` to the email body and save.
+4. Authentication > URL Configuration: set Site URL to your hosted address (e.g. https://yourname.pages.dev).
+5. Project Settings > API: copy the Project URL and the `anon` public key into `config.js`. Never use the `service_role` key.
+6. Push to GitHub; Cloudflare Pages redeploys.
 
-## Updating
-Bump `CACHE` in `sw.js` whenever you change any file, so phones pick up the new version.
+Without step 5 the app still works, phone-only.
+
+## Notes
+- Supabase's built-in email sender is heavily rate limited (a few emails per hour). For more than a handful of sign-ups, add a custom SMTP provider (e.g. Resend) under Authentication > SMTP Settings.
+- Bump `CACHE` in `sw.js` whenever you change any file so phones pick up the update.
