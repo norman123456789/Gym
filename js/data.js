@@ -138,16 +138,19 @@
     window.addEventListener('online', () => { syncPending(); loadMine(); });
     setTimeout(() => { if (!S.ready) { S.ready = true; notify(); } }, 5000);
   }
-  async function sendCode(email) {
+  // Email + password. Sign-up needs "Confirm email" switched off in Supabase so a session comes straight back.
+  async function signIn(email, password) {
     try {
-      const r = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      const r = await sb.auth.signInWithPassword({ email, password });
       return r.error ? { error: r.error.message } : {};
     } catch (e) { return { error: 'Could not reach the server. Check your connection.' }; }
   }
-  async function verifyCode(email, token) {
+  async function signUp(email, password) {
     try {
-      const r = await sb.auth.verifyOtp({ email, token, type: 'email' });
-      return r.error ? { error: r.error.message } : {};
+      const r = await sb.auth.signUp({ email, password });
+      if (r.error) return { error: r.error.message };
+      if (!r.data || !r.data.session) return { error: 'Account not ready: email confirmation is still on in Supabase.' };
+      return {};
     } catch (e) { return { error: 'Could not reach the server. Check your connection.' }; }
   }
   async function signOut() { try { await sb.auth.signOut(); } catch (e) { /* ignore */ } }
@@ -236,7 +239,7 @@
   G.data = {
     state: S, subscribe, notify, init, setSetting,
     addEntry, removeEntry, loadMine, savePlan, planDay, planEmpty,
-    sendCode, verifyCode, signOut, skipAuth, wantAuth,
+    signIn, signUp, signOut, skipAuth, wantAuth,
     loadFriends, addFriend, removeFriend, rename, newCode, fetchFriendEntries,
     legacyCount, uploadLegacy, exportBackup, importBackup
   };

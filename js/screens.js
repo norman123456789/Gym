@@ -536,30 +536,29 @@
       h('div', { class: 'muted', style: { marginTop: '6px' } }, 'Log your lifts. See your progress. Train with friends.')));
     const msg = h('div', { class: 'msg' });
     const email = h('input', { class: 'input', type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'off', placeholder: 'you@example.com', 'aria-label': 'Email' });
-    const code = h('input', { class: 'input', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', placeholder: 'Code from the email', 'aria-label': 'Code', style: { letterSpacing: '.2em', textAlign: 'center', fontWeight: '700' } });
-    const send = h('button', { class: 'btn primary' }, 'Email me a code');
-    const verify = h('button', { class: 'btn primary' }, 'Sign in');
-    const step2 = h('div', { class: 'stack hide', style: { marginTop: '16px' } }, code, verify);
-    let sentTo = '';
+    const pass = h('input', { class: 'input', type: 'password', autocomplete: 'current-password', placeholder: 'At least 8 characters', 'aria-label': 'Password' });
+    const signin = h('button', { class: 'btn primary' }, 'Sign in');
+    const create = h('button', { class: 'btn secondary' }, 'Create account');
     const setMsg = (t, err) => { msg.textContent = t || ''; msg.classList.toggle('err', !!err); };
-    send.addEventListener('click', async () => {
-      const em = email.value.trim(); if (!em) { email.focus(); return; }
-      send.disabled = true; send.textContent = 'Sending...'; setMsg('');
-      const r = await D.sendCode(em);
-      send.disabled = false; send.textContent = 'Email me a code';
-      if (r.error) { setMsg(r.error, true); return; }
-      sentTo = em; step2.classList.remove('hide'); setMsg('We sent a code to ' + em + '. Check your inbox and spam.'); code.focus();
-    });
-    verify.addEventListener('click', async () => {
-      const t = code.value.replace(/\s/g, ''); if (!t || !sentTo) return;
-      verify.disabled = true; verify.textContent = 'Checking...'; setMsg('');
-      const r = await D.verifyCode(sentTo, t);
-      verify.disabled = false; verify.textContent = 'Sign in';
-      if (r.error) setMsg(r.error, true);
-    });
-    code.addEventListener('keydown', (e) => { if (e.key === 'Enter') verify.click(); });
-    email.addEventListener('keydown', (e) => { if (e.key === 'Enter') send.click(); });
-    root.appendChild(h('div', { class: 'card' }, h('div', { class: 'field' }, h('label', null, 'Email'), email), h('div', { style: { marginTop: '14px' } }, send), step2, msg));
+    const submit = async (isNew) => {
+      const em = email.value.trim(), pw = pass.value;
+      if (!em) { email.focus(); return; }
+      if (!pw) { pass.focus(); return; }
+      if (isNew && pw.length < 8) { setMsg('Use at least 8 characters.', true); return; }
+      signin.disabled = create.disabled = true; setMsg(isNew ? 'Creating account...' : 'Signing in...');
+      const r = isNew ? await D.signUp(em, pw) : await D.signIn(em, pw);
+      signin.disabled = create.disabled = false;
+      if (r.error) setMsg(r.error, true); else { setMsg(''); pass.value = ''; }
+    };
+    signin.addEventListener('click', () => submit(false));
+    create.addEventListener('click', () => submit(true));
+    pass.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(false); });
+    email.addEventListener('keydown', (e) => { if (e.key === 'Enter') pass.focus(); });
+    root.appendChild(h('div', { class: 'card' },
+      h('div', { class: 'field' }, h('label', null, 'Email'), email),
+      h('div', { class: 'field', style: { marginTop: '14px' } }, h('label', null, 'Password'), pass),
+      h('div', { class: 'stack', style: { marginTop: '16px' } }, signin, create), msg,
+      h('div', { class: 'small', style: { marginTop: '12px' } }, 'New here? Enter your email, pick a password and tap Create account.')));
     root.appendChild(h('div', { style: { textAlign: 'center', marginTop: '18px' } }, h('button', { class: 'btn ghost', style: { height: '44px' }, onClick: () => { D.skipAuth(); G.nav.tab('home'); } }, 'Use on this phone only')));
     return root;
   };

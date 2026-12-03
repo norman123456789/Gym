@@ -20,6 +20,8 @@
 
   const isBare = () => S.cloudOn && S.ready && !S.me && !S.localOnly;
   const isLoading = () => S.cloudOn && !S.ready;
+  const modeNow = () => (isLoading() ? 'load' : isBare() ? 'bare' : 'app');
+  let lastMode = null;
 
   function drawBar() {
     bar.textContent = '';
@@ -46,7 +48,7 @@
   function render(animate) {
     const bare = isBare();
     if (wasBare && !bare) { tab = 'home'; stack = []; animate = true; }
-    wasBare = bare;
+    wasBare = bare; lastMode = modeNow();
     if (!tabsNow().some((t) => t.id === tab)) tab = 'home';
     document.body.classList.toggle('bare', bare || isLoading());
     const y = window.scrollY;
@@ -96,6 +98,8 @@
     if (queued) return; queued = true;
     setTimeout(() => {
       queued = false;
+      // Signing in or out swaps the whole app, so never hold that back for a focused field.
+      if (modeNow() !== lastMode) { render(true); return; }
       if (editing() || down) { deferred = true; return; }
       render(false);
     }, 0);
