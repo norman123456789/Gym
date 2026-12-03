@@ -102,15 +102,13 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
   <section id="v-auth" class="hide">
     <h1>Sign in</h1>
     <div class="card">
-      <div class="small">Sign in so your workouts are saved to your account and you can see your friends' stats. No password: we email you a code.</div>
+      <div class="small">Sign in so your workouts are saved to your account and you can see your friends' stats. New here? Enter your email, pick a password and tap Create account.</div>
       <div style="margin-top:14px"><label for="a-email">Email</label>
         <input id="a-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@example.com"></div>
-      <button class="btn" id="a-send" type="button">Email me a code</button>
-      <div id="a-step2" class="hide" style="margin-top:16px">
-        <label for="a-code">Code from the email</label>
-        <input id="a-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="12345678">
-        <button class="btn" id="a-verify" type="button">Sign in</button>
-      </div>
+      <div style="margin-top:14px"><label for="a-pass">Password</label>
+        <input id="a-pass" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div>
+      <button class="btn" id="a-in" type="button">Sign in</button>
+      <button class="linkbtn" id="a-up" type="button">Create account</button>
       <div id="a-msg" class="msg"></div>
     </div>
     <button class="linkbtn" id="a-skip" type="button">Use on this phone only (no account)</button>
@@ -238,7 +236,7 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
   var LEGACY='gymlog.v1';
   var cfg=window.GYM_CONFIG||{};
   var cloudOn=!!(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&cfg.SUPABASE_URL.indexOf('YOUR_')<0&&window.supabase&&window.supabase.createClient);
-  var sb=null,me=null,myProfile=null,entries=[],friends=[],curFriend=null,fdEntries=[],pendingEmail='';
+  var sb=null,me=null,myProfile=null,entries=[],friends=[],curFriend=null,fdEntries=[];
 
   // ---------- helpers ----------
   function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
@@ -494,30 +492,27 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
 
   // ---------- auth ----------
   function authMsg(t,err){var m=$('a-msg');m.textContent=t||'';m.classList.toggle('err',!!err)}
-  $('a-send').onclick=function(){
-    var em=$('a-email').value.trim();
+  function submitAuth(isNew){
+    var em=$('a-email').value.trim(),pw=$('a-pass').value;
     if(!em){$('a-email').focus();return}
-    authMsg('Sending...');
-    sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}}).then(function(r){
+    if(!pw){$('a-pass').focus();return}
+    if(isNew&&pw.length<8){authMsg('Use at least 8 characters.',true);return}
+    authMsg(isNew?'Creating account...':'Signing in...');
+    var creds={email:em,password:pw};
+    (isNew?sb.auth.signUp(creds):sb.auth.signInWithPassword(creds)).then(function(r){
       if(r.error){authMsg(r.error.message,true);return}
-      pendingEmail=em;$('a-step2').classList.remove('hide');authMsg('Code sent to '+em+'. Check your inbox and spam.');$('a-code').focus();
+      if(!r.data.session){authMsg('Account not ready: email confirmation is still on in Supabase.',true);return}
+      authMsg('');$('a-pass').value='';
     },function(){authMsg('Could not reach the server. Check your connection.',true)});
-  };
-  $('a-verify').onclick=function(){
-    var t=$('a-code').value.replace(/\s/g,'');
-    if(!t||!pendingEmail)return;
-    authMsg('Checking...');
-    sb.auth.verifyOtp({email:pendingEmail,token:t,type:'email'}).then(function(r){
-      if(r.error){authMsg(r.error.message,true);return}
-      authMsg('');$('a-code').value='';
-    },function(){authMsg('Could not reach the server. Check your connection.',true)});
-  };
+  }
+  $('a-in').onclick=function(){submitAuth(false)};
+  $('a-up').onclick=function(){submitAuth(true)};
+  $('a-pass').addEventListener('keydown',function(e){if(e.key==='Enter')submitAuth(false)});
   $('a-skip').onclick=function(){try{localStorage.setItem('gymlog.localonly','1')}catch(e){}show('log')};
 
   function onSignedIn(user){
     if(me&&me.id===user.id)return;
     me=user;entries=lsGet(cacheKey(),[]);
-    $('a-step2').classList.add('hide');
     try{localStorage.removeItem('gymlog.localonly')}catch(e){}
     loadPlanLocal();renderAll();checkMigrate();loadMine();loadProfile();loadFriends();loadPlanCloud();
     if(!$('v-auth').classList.contains('hide'))show('log');
