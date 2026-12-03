@@ -124,6 +124,8 @@ grant execute on function public.add_friend_by_code(text)  to authenticated;
 grant execute on function public.remove_friend(uuid)       to authenticated;
 grant execute on function public.regenerate_invite_code()  to authenticated;
 grant execute on function public.is_friend(uuid)           to authenticated;
+-- The signup trigger function must not be callable through the API
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 -- ---- Weekly training plan (added later; safe to run on its own on an existing project) ----
 create table if not exists public.plans (
