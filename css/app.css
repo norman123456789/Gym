@@ -277,3 +277,29 @@ body.bare #tabbar{display:none}
 body.bare #app{padding-left:0}
 body.resting #view{padding-bottom:calc(184px + env(safe-area-inset-bottom))}
 @media (min-width:900px){body.resting #view{padding-bottom:120px}}
+
+/* ---- Food ---- */
+.datebar{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.datebar .d{flex:1;text-align:center;line-height:1.25}
+.datebar .d b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.datebar .d span{font-size:12px;color:var(--t3)}
+.iconbtn:disabled{opacity:.25;pointer-events:none}
+.btn:disabled{opacity:.4;pointer-events:none}
+.sumrow{display:flex;align-items:center;gap:18px;margin-bottom:6px}
+.sumstats{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;min-width:0}
+.sumstats .k{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.sumstats .n{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.macro{display:grid;grid-template-columns:58px 1fr 92px;gap:10px;align-items:center;margin-top:12px}
+.macro .k{font-size:13px;font-weight:600;color:var(--t2)}
+.macro .v{font-size:13px;text-align:right;color:var(--t2);white-space:nowrap}
+.macro .v b{color:var(--t1);font-weight:600}
+.pbar{height:8px;border-radius:99px;background:var(--s3);overflow:hidden}
+.pbar>i{display:block;height:100%;border-radius:99px}
+.mealhead{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 6px}
+.foodtotal{background:var(--s1);border:1px solid var(--line);border-radius:var(--r2);padding:13px 14px;font-weight:600;text-align:center}
+.wateract{display:grid;grid-template-columns:1fr 1fr 1fr 48px;gap:8px;margin-top:14px}
+.field .stepper{width:100%;height:50px;justify-content:space-between}
+@media (max-width:360px){.macro{grid-template-columns:50px 1fr 84px;gap:8px}.sumrow{gap:12px}}
+.field .stepper span{flex:1}
+.wateract .btn{padding:0 4px;white-space:nowrap;font-size:14px}
+.sumstats .n{font-size:22px}

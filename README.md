@@ -1,12 +1,12 @@
 # Gym Log
 
-Installable gym tracker: per-set weight and reps, rest timer, notes on how you felt, last-time lookup, personal bests, weekly plan, progress charts, and friends who can see each other's stats.
+Installable gym tracker: per-set weight and reps, rest timer, notes on how you felt, last-time lookup, personal bests, weekly plan, calorie/macro/water tracker, progress charts, and friends who can see each other's stats.
 
 Static site, no build step. Accounts, workouts and friends live in Supabase; the app keeps a local copy so it opens offline.
 
 ## Layout
 - `index.html` shell, `css/app.css` design system
-- `js/util.js` helpers and stats (volume, e1RM, PRs, streaks), `js/data.js` storage, sync and Supabase, `js/ui.js` shared components, `js/screens.js` every screen, `js/main.js` router
+- `js/util.js` helpers and stats (volume, e1RM, PRs, streaks), `js/data.js` storage, sync and Supabase, `js/ui.js` shared components, `js/screens.js` workout screens, `js/food.js` + `js/food-screens.js` nutrition (data layer and screens), `js/main.js` router
 - `sw.js` offline cache. Bump `CACHE` whenever you change any file so phones pick up the update.
 
 ## Setup
@@ -20,6 +20,9 @@ Static site, no build step. Accounts, workouts and friends live in Supabase; the
 Without step 5 the app still works, phone-only.
 
 Emails are not verified and there is no password reset. Add custom SMTP and turn confirmation back on before a public release.
+
+## Food
+Food, water and calorie goals are private: friends can't see them. Tables `food_entries`, `nutrition_days`, `nutrition_prefs` are at the end of `schema.sql` (owner-only RLS). Barcode scanning is not built.
 
 ## Data
 Entries are `{id, ts, exercise, sets:[{w,r}], notes}`. Older entries stored as `weight/reps/sets` numbers are still read correctly. Me > Export backup downloads everything as JSON.

@@ -138,3 +138,56 @@ create policy plans_select on public.plans for select to authenticated using (us
 create policy plans_insert on public.plans for insert to authenticated with check (user_id = auth.uid());
 create policy plans_update on public.plans for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy plans_delete on public.plans for delete to authenticated using (user_id = auth.uid());
+
+-- ---- Food, water and nutrition goals (added later; safe to run on its own on an existing project) ----
+-- Private: only the owner can read or write. Friends do not see food.
+create table if not exists public.food_entries (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  day text not null check (day ~ '^\d{4}-\d{2}-\d{2}$'),
+  ts bigint not null,
+  meal text not null check (meal in ('breakfast','lunch','dinner','snacks')),
+  name text not null check (char_length(name) between 1 and 120),
+  qty numeric not null default 1 check (qty > 0 and qty <= 1000),
+  serving text not null default '' check (char_length(serving) <= 60),
+  kcal numeric not null default 0 check (kcal >= 0 and kcal <= 100000),
+  protein numeric not null default 0 check (protein >= 0 and protein <= 10000),
+  carbs numeric not null default 0 check (carbs >= 0 and carbs <= 10000),
+  fat numeric not null default 0 check (fat >= 0 and fat <= 10000),
+  barcode text check (barcode is null or char_length(barcode) <= 20),
+  created_at timestamptz not null default now()
+);
+create index if not exists food_entries_user_day on public.food_entries (user_id, day);
+
+create table if not exists public.nutrition_days (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  day text not null check (day ~ '^\d{4}-\d{2}-\d{2}$'),
+  water_ml integer not null default 0 check (water_ml >= 0 and water_ml <= 20000),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, day)
+);
+
+create table if not exists public.nutrition_prefs (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.food_entries    enable row level security;
+alter table public.nutrition_days  enable row level security;
+alter table public.nutrition_prefs enable row level security;
+
+create policy food_entries_select on public.food_entries for select to authenticated using (user_id = auth.uid());
+create policy food_entries_insert on public.food_entries for insert to authenticated with check (user_id = auth.uid());
+create policy food_entries_update on public.food_entries for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy food_entries_delete on public.food_entries for delete to authenticated using (user_id = auth.uid());
+
+create policy nutrition_days_select on public.nutrition_days for select to authenticated using (user_id = auth.uid());
+create policy nutrition_days_insert on public.nutrition_days for insert to authenticated with check (user_id = auth.uid());
+create policy nutrition_days_update on public.nutrition_days for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy nutrition_days_delete on public.nutrition_days for delete to authenticated using (user_id = auth.uid());
+
+create policy nutrition_prefs_select on public.nutrition_prefs for select to authenticated using (user_id = auth.uid());
+create policy nutrition_prefs_insert on public.nutrition_prefs for insert to authenticated with check (user_id = auth.uid());
+create policy nutrition_prefs_update on public.nutrition_prefs for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy nutrition_prefs_delete on public.nutrition_prefs for delete to authenticated using (user_id = auth.uid());

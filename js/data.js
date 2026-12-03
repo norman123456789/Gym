@@ -237,7 +237,7 @@
   }
 
   G.data = {
-    state: S, subscribe, notify, init, setSetting,
+    state: S, client: () => sb, subscribe, notify, init, setSetting,
     addEntry, removeEntry, loadMine, savePlan, planDay, planEmpty,
     signIn, signUp, signOut, skipAuth, wantAuth,
     loadFriends, addFriend, removeFriend, rename, newCode, fetchFriendEntries,

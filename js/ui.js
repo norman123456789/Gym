@@ -112,7 +112,7 @@
   }
 
   // ---------- charts ----------
-  function ring(size, stroke, pct, center) {
+  function ring(size, stroke, pct, center, still) {
     const r = (size - stroke) / 2, len = 2 * Math.PI * r;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', size); svg.setAttribute('height', size); svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
@@ -120,7 +120,9 @@
       '<circle class="fg" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--acc)" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + len + '" stroke-dashoffset="' + len + '"/>';
     const wrap = h('div', { class: 'ring', style: { width: size + 'px', height: size + 'px' } }, svg, center ? h('div', { class: 'rc' }, center) : null);
     const fg = svg.querySelector('.fg');
-    requestAnimationFrame(() => requestAnimationFrame(() => fg.setAttribute('stroke-dashoffset', String(len * (1 - Math.min(1, Math.max(0, pct)))))));
+    const off = String(len * (1 - Math.min(1, Math.max(0, pct))));
+    if (still) fg.setAttribute('stroke-dashoffset', off);
+    else requestAnimationFrame(() => requestAnimationFrame(() => fg.setAttribute('stroke-dashoffset', off)));
     return wrap;
   }
 

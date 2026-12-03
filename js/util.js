@@ -61,7 +61,9 @@
     logout: '<path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9"/>',
     bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
-    alert: '<path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17v.5"/>'
+    alert: '<path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17v.5"/>',
+    food: '<path d="M7 3v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M9 3v18M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+    drop: '<path d="M12 3.5c3.2 3.8 6 6.7 6 10.2a6 6 0 0 1-12 0c0-3.5 2.8-6.4 6-10.2z"/>'
   };
   function icon(name, size, cls) {
     const s = document.createElementNS(NS, 'svg');

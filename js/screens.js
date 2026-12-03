@@ -123,6 +123,8 @@
       ui.tile('All time', tv.v, tv.u, 'volume'),
       ui.tile('Workouts', String(days), '', 'days trained')));
 
+    if (G.food) root.appendChild(G.food.homeCard());
+
     // Records
     const prs = U.prEvents(S.entries).slice(0, 3);
     if (prs.length) {
