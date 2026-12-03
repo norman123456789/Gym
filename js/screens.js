@@ -400,8 +400,8 @@
       h('div', { class: 'grid2' },
         h('button', { class: 'btn secondary sm', style: { width: '100%' }, onClick: () => {
           if (!code) return;
-          const text = 'Add me on Gym Log. My code: ' + code;
-          if (navigator.share) navigator.share({ title: 'Gym Log', text, url: location.href.split('#')[0] }).catch(() => {});
+          const text = 'Add me on Formly. My code: ' + code;
+          if (navigator.share) navigator.share({ title: 'Formly', text, url: location.href.split('#')[0] }).catch(() => {});
           else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + location.href.split('#')[0]).then(() => ui.toast('Copied'), () => ui.toast('Could not copy', 'err'));
         } }, icon('share', 16), 'Share'),
         h('button', { class: 'btn secondary sm', style: { width: '100%' }, onClick: async () => {
@@ -525,7 +525,7 @@
         S.me ? h('button', { class: 'btn secondary mt', onClick: async () => { const ok = await ui.confirm({ title: 'Sign out?', message: 'Your workouts stay saved in your account.', confirmLabel: 'Sign out' }); if (ok) D.signOut(); } }, icon('logout', 18), 'Sign out')
           : h('button', { class: 'btn primary mt', onClick: () => G.nav.signIn() }, 'Sign in')));
     }
-    root.appendChild(h('div', { class: 'small', style: { textAlign: 'center', margin: '24px 0 0', color: 'var(--t3)' } }, 'Gym Log'));
+    root.appendChild(h('div', { class: 'small', style: { textAlign: 'center', margin: '24px 0 0', color: 'var(--t3)' } }, 'Formly'));
     return root;
   };
 
@@ -533,9 +533,9 @@
   screens.auth = function () {
     const root = h('div', { class: 'screen' });
     root.appendChild(h('div', { style: { margin: '36px 0 24px' } },
-      h('div', { class: 'avatar lg', style: { borderRadius: '18px', background: 'var(--acc)', color: '#fff', marginBottom: '18px' } }, icon('log', 28)),
-      h('div', { class: 'page-title', style: { fontSize: '32px' } }, 'Gym Log'),
-      h('div', { class: 'muted', style: { marginTop: '6px' } }, 'Log your lifts. See your progress. Train with friends.')));
+      h('div', { class: 'avatar lg brandmark', style: { borderRadius: '18px', background: 'var(--acc)', color: '#fff', marginBottom: '18px' } }, icon('formly', 28)),
+      h('div', { class: 'page-title', style: { fontSize: '32px' } }, 'Formly'),
+      h('div', { class: 'muted', style: { marginTop: '6px' } }, 'Log your lifts and meals. See your progress. Train with friends.')));
     const msg = h('div', { class: 'msg' });
     const email = h('input', { class: 'input', type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'off', placeholder: 'you@example.com', 'aria-label': 'Email' });
     const pass = h('input', { class: 'input', type: 'password', autocomplete: 'current-password', placeholder: 'At least 8 characters', 'aria-label': 'Password' });

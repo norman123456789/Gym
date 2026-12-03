@@ -1,4 +1,4 @@
-/* Gym Log design system
+/* Formly design system
    Tokens, base, layout, components. One accent (violet), flat surfaces, no decorative gradients. */
 
 :root{
@@ -303,3 +303,32 @@ body.resting #view{padding-bottom:calc(184px + env(safe-area-inset-bottom))}
 .field .stepper span{flex:1}
 .wateract .btn{padding:0 4px;white-space:nowrap;font-size:14px}
 .sumstats .n{font-size:22px}
+
+/* ---- barcode scanner ---- */
+.scan{position:fixed;inset:0;z-index:80;background:#000;color:#fff;opacity:0;transition:opacity .2s}
+.scan.in{opacity:1}
+.scan-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.scan-frame{position:absolute;left:7%;right:7%;top:46%;height:min(28vh,190px);transform:translateY(-50%);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.58);border:2px solid rgba(255,255,255,.28);overflow:hidden;pointer-events:none}
+.scan-line{position:absolute;left:6%;right:6%;top:0;height:2px;border-radius:2px;background:var(--acc-h);box-shadow:0 0 14px 2px var(--acc);animation:scanline 2.2s ease-in-out infinite alternate}
+@keyframes scanline{from{transform:translateY(8px)}to{transform:translateY(calc(min(28vh,190px) - 12px))}}
+@media (prefers-reduced-motion:reduce){.scan-line{animation:none;top:50%}}
+.scan-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;z-index:3}
+.scan-title{font-weight:700;font-size:16px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.scan-btn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(20,20,28,.62);border:1px solid rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.scan-btn.on{background:var(--acc);border-color:var(--acc)}
+.scan-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:12px;padding:40px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.82) 45%);z-index:2}
+.scan-status{text-align:center;font-size:15px;font-weight:600;min-height:20px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scan-manual{display:grid;grid-template-columns:1fr auto;gap:10px}
+.scan-manual .btn{width:auto;padding:0 20px}
+.scan-err{color:#fca5a5;font-size:14px;text-align:center;min-height:0}
+.scan-msg{position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:0 32px 120px}
+.scan-wait{display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 0;color:var(--t2)}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--acc-h);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+.foodnote{display:flex;gap:10px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:var(--r2);padding:11px 12px;font-size:13px;line-height:1.45;color:var(--t2)}
+.foodnote svg{flex:none;margin-top:1px;color:var(--acc-h)}
+.scan.typing .scan-bottom{top:0;bottom:auto;padding-top:calc(72px + env(safe-area-inset-top));padding-bottom:20px;background:rgba(0,0,0,.9)}
+.scan.typing .scan-frame{display:none}
+.brand .mark svg,.brandmark svg{stroke-width:3.4}

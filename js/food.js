@@ -168,6 +168,14 @@
     return Array.from(seen.values()).filter((f) => !q || U.norm(f.name).indexOf(q) > -1).slice(0, 60);
   }
 
+  // The newest food you logged with this barcode (any spelling of it), as a food ready to add again.
+  function byBarcode(code) {
+    const k = G.barcode ? G.barcode.sameKey(code) : String(code || ''); if (!k) return null;
+    let best = null;
+    st.entries.forEach((e) => { if (e.barcode && G.barcode.sameKey(e.barcode) === k && (!best || e.ts > best.ts)) best = e; });
+    return best ? { name: best.name, serving: best.serving, kcal: best.kcal, protein: best.protein, carbs: best.carbs, fat: best.fat, barcode: best.barcode } : null;
+  }
+
   // ---------- writing ----------
   function add(o) {
     const e = cleanEntry({ id: U.uuid(), ts: Date.now(), day: o.day, meal: o.meal, name: o.name, qty: o.qty, serving: o.serving, kcal: o.kcal, protein: o.protein, carbs: o.carbs, fat: o.fat, barcode: o.barcode });
@@ -200,7 +208,7 @@
 
   G.food = {
     MEALS, DEFAULT_GOALS, state: st, ymd, dayStart, shiftDay, today: () => ymd(Date.now()),
-    dayEntries, lineTotals, sum, totals, waterOf, goals, goalsSet: () => st.prefs.set, recents,
+    dayEntries, lineTotals, sum, totals, waterOf, goals, goalsSet: () => st.prefs.set, recents, byBarcode,
     add, update, remove, addWater, setGoals
   };
 })(window.G = window.G || {});

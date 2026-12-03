@@ -32,7 +32,7 @@
   }
 
   // ---------- the add / edit form ----------
-  // o: { init, submitLabel(meal), onSubmit(values), onDelete?, onBack? }
+  // o: { init, notice?, submitLabel(meal), onSubmit(values), onDelete?, onBack? }
   function foodForm(o) {
     const v = Object.assign({ name: '', serving: '', kcal: '', protein: '', carbs: '', fat: '', qty: 1, meal: 'snacks', barcode: null }, o.init);
     let qty = Number(v.qty) > 0 ? Number(v.qty) : 1, meal = v.meal;
@@ -64,6 +64,7 @@
     const root = h('div');
     if (o.onBack) root.appendChild(ui.backButton('Back', o.onBack));
     root.appendChild(h('div', { class: 'stack' },
+      o.notice ? h('div', { class: 'foodnote' }, icon('scan', 18), h('div', null, o.notice)) : null,
       field('Name', name),
       h('div', { class: 'grid2' }, field('Serving size', serving), field('Servings', qtyBox)),
       h('div', { class: 'label', style: { margin: '6px 2px -2px' } }, 'Per serving'),
@@ -78,22 +79,55 @@
 
   // ---------- sheets ----------
   function openAdd(meal, day) {
+    let dead = false;
     ui.sheet('Add to ' + mealLabel(meal), (body, close) => {
       let q = '';
       const input = h('input', { class: 'input', type: 'search', placeholder: 'Search your foods or add a new one', autocomplete: 'off', autocapitalize: 'sentences', 'aria-label': 'Search foods' });
       const list = h('div', { class: 'list picker-list' });
       const finish = (vals) => { F.add(Object.assign({ day }, vals)); close(); ui.toast('Added ' + vals.name); };
-      const form = (init) => {
+      const form = (init, notice) => {
         body.textContent = '';
-        body.appendChild(foodForm({ init: Object.assign({ meal }, init), submitLabel: (m) => 'Add to ' + mealLabel(m), onSubmit: finish, onBack: showList }));
+        body.appendChild(foodForm({ init: Object.assign({ meal }, init), notice, submitLabel: (m) => 'Add to ' + mealLabel(m), onSubmit: finish, onBack: showList }));
         const first = body.querySelector('input'); if (first && !init.name) setTimeout(() => first.focus(), 60);
       };
       const createRow = (label, sub, name) => h('button', { class: 'item', onClick: () => form({ name }) },
         h('div', { class: 'avatar' }, icon('plus', 18)), h('div', { class: 'grow' }, h('div', { class: 't' }, label), h('div', { class: 's' }, sub)));
+
+      // ----- barcode -----
+      const scan = () => G.scanner.open({ onCode: lookupCode });
+      async function lookupCode(code) {
+        if (dead) return;
+        body.textContent = '';
+        body.appendChild(h('div', { class: 'scan-wait', role: 'status' }, h('div', { class: 'spin' }), h('div', null, 'Looking up ' + code + '...')));
+        let r;
+        try { r = await G.barcode.lookup(code); }
+        catch (err) { if (!dead) lookupFailed(code, err); return; }
+        if (dead) return;
+        if (!r) { form({ barcode: code }, 'Barcode ' + code + ' is not in Open Food Facts. Fill it in once and scanning it again finds it here.'); return; }
+        const f = r.food;
+        const note = r.source === 'mine' ? 'Found in your log. Check it still matches the label.'
+          : r.partial ? 'Open Food Facts knows this product but has no nutrition numbers for it. Fill them in from the label.'
+          : 'From Open Food Facts. Check it against the label.';
+        form({ name: f.name, serving: f.serving, kcal: f.kcal || '', protein: f.protein || '', carbs: f.carbs || '', fat: f.fat || '', qty: 1, barcode: code }, note);
+      }
+      function lookupFailed(code, err) {
+        body.textContent = '';
+        const busy = err && err.message === 'busy';
+        body.appendChild(h('div', { class: 'stack' },
+          h('div', { class: 'foodnote' }, icon('scan', 18), h('div', null, busy ? 'Open Food Facts is busy. Try again in a minute.' : 'Could not reach Open Food Facts. Check your connection.')),
+          h('button', { class: 'btn primary', type: 'button', onClick: () => lookupCode(code) }, 'Try again'),
+          h('button', { class: 'btn secondary', type: 'button', onClick: () => form({ barcode: code }, 'Barcode ' + code + ' will be saved with this food, so scanning it again finds it here.') }, 'Enter it myself'),
+          h('button', { class: 'btn ghost', type: 'button', onClick: showList }, 'Back')));
+      }
+
       const render = () => {
         list.textContent = '';
         const rs = F.recents(q), hasQ = !!q.trim();
-        if (!hasQ) list.appendChild(createRow('New food', 'Enter name, calories and macros', ''));
+        if (!hasQ) {
+          list.appendChild(h('button', { class: 'item', onClick: scan },
+            h('div', { class: 'avatar' }, icon('scan', 18)), h('div', { class: 'grow' }, h('div', { class: 't' }, 'Scan barcode'), h('div', { class: 's' }, 'Look up a packaged food')), h('span', { class: 'chev' }, icon('chevR', 18))));
+          list.appendChild(createRow('New food', 'Enter name, calories and macros', ''));
+        }
         rs.forEach((r) => list.appendChild(h('button', { class: 'item', onClick: () => form({ name: r.name, serving: r.serving, kcal: r.kcal, protein: r.protein, carbs: r.carbs, fat: r.fat, qty: 1, barcode: r.barcode }) },
           h('div', { class: 'grow' }, h('div', { class: 't' }, r.name), h('div', { class: 's' }, (r.serving ? r.serving + ' · ' : '') + n0(r.kcal) + ' kcal')), h('span', { class: 'chev' }, icon('chevR', 18)))));
         if (hasQ && !rs.some((r) => U.norm(r.name) === U.norm(q))) list.appendChild(createRow('Add "' + q.trim() + '"', 'New food', q.trim()));
@@ -108,7 +142,7 @@
       });
       function showList() { body.textContent = ''; body.appendChild(input); body.appendChild(list); render(); setTimeout(() => { try { input.focus(); } catch (e) { /* ignore */ } }, 60); }
       showList();
-    });
+    }, { onClose: () => { dead = true; } });
   }
 
   function openEdit(e) {

@@ -221,9 +221,9 @@
 
   // ---------- backup ----------
   function exportBackup() {
-    const blob = new Blob([JSON.stringify({ app: 'gymlog', v: 2, entries: S.entries.map(U.clean) }, null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'formly', v: 2, entries: S.entries.map(U.clean) }, null, 1)], { type: 'application/json' });
     const url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = 'gym-log-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.href = url; a.download = 'formly-backup-' + new Date().toISOString().slice(0, 10) + '.json';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
   function importBackup(text) {

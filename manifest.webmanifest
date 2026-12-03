@@ -1,6 +1,6 @@
 {
-  "name": "Gym Log",
-  "short_name": "Gym Log",
+  "name": "Formly",
+  "short_name": "Formly",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

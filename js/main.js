@@ -26,7 +26,7 @@
 
   function drawBar() {
     bar.textContent = '';
-    bar.appendChild(h('div', { class: 'brand' }, h('span', { class: 'mark' }, icon('log', 18)), h('span', null, 'Gym Log')));
+    bar.appendChild(h('div', { class: 'brand' }, h('span', { class: 'mark' }, icon('formly', 18)), h('span', null, 'Formly')));
     const active = stack.length ? tab : tab;
     tabsNow().forEach((t) => {
       const on = t.id === active;
@@ -38,7 +38,7 @@
   }
 
   function build() {
-    if (isLoading()) return h('div', { class: 'screen' }, h('div', { style: { margin: '40px 0 20px' } }, h('div', { class: 'page-title' }, 'Gym Log')), ui.skeleton(3));
+    if (isLoading()) return h('div', { class: 'screen' }, h('div', { style: { margin: '40px 0 20px' } }, h('div', { class: 'page-title' }, 'Formly')), ui.skeleton(3));
     if (isBare()) return G.screens.auth();
     if (stack.length) { const top = stack[stack.length - 1]; return G.screens[top.name](top.props || {}); }
     if (!G.screens[tab]) tab = 'home';

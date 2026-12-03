@@ -1,4 +1,4 @@
--- Gym Log: run this once in Supabase (SQL Editor > New query > paste > Run).
+-- Formly: run this once in Supabase (SQL Editor > New query > paste > Run).
 
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
