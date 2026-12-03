@@ -124,3 +124,15 @@ grant execute on function public.add_friend_by_code(text)  to authenticated;
 grant execute on function public.remove_friend(uuid)       to authenticated;
 grant execute on function public.regenerate_invite_code()  to authenticated;
 grant execute on function public.is_friend(uuid)           to authenticated;
+
+-- ---- Weekly training plan (added later; safe to run on its own on an existing project) ----
+create table if not exists public.plans (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.plans enable row level security;
+create policy plans_select on public.plans for select to authenticated using (user_id = auth.uid());
+create policy plans_insert on public.plans for insert to authenticated with check (user_id = auth.uid());
+create policy plans_update on public.plans for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy plans_delete on public.plans for delete to authenticated using (user_id = auth.uid());

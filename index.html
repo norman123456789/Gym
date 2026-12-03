@@ -74,6 +74,24 @@ details summary::-webkit-details-marker{display:none}
 details summary::after{content:"\25BE";float:right;color:var(--mute)}
 .best{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
 .best span:last-child{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.days{display:flex;gap:6px;margin-bottom:14px}
+.daybtn{flex:1;padding:11px 0;border-radius:10px;border:1px solid var(--line);background:var(--inset);color:var(--mute);font-weight:600;font-size:15px}
+.daybtn.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.daybtn.today:not(.on){border-color:var(--acc);color:#d8c2ff}
+.dot{display:block;width:5px;height:5px;border-radius:50%;margin:3px auto 0;background:var(--acc);opacity:.9}
+.dot.off{opacity:0}
+.pitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.pitem:first-child{border-top:0}
+.pitem .x{background:none;border:0;color:var(--mute);font-size:22px;padding:0 4px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--text);padding:13px 0;font-size:16px}
+.prow:first-of-type{border-top:0}
+.prow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.prow .tick{color:var(--ok);font-size:18px;min-width:22px;text-align:right}
+.prow .go{color:var(--mute);min-width:22px;text-align:right}
+.prow.done .nm{color:var(--mute);text-decoration:line-through}
+.phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.phead b{font-size:17px}
+.phead span{color:var(--mute);font-size:13px}
 .back{background:none;border:0;color:#c4a1ff;font-size:16px;padding:6px 0;margin-bottom:6px}
 </style>
 </head>
@@ -101,6 +119,7 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
   <!-- Log -->
   <section id="v-log">
     <h1>Log a set</h1>
+    <div id="todayplan" class="card hide"></div>
     <div id="migrate" class="card hide">
       <div class="small" id="migrate-text"></div>
       <button class="addset" id="migrate-go" type="button">Upload them to my account</button>
@@ -136,6 +155,24 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
       <button class="addset" id="export" type="button">Export backup</button>
       <button class="addset" id="import" type="button">Import backup</button>
       <input id="importfile" type="file" accept="application/json,.json" class="hide">
+    </div>
+  </section>
+
+  <!-- Plan -->
+  <section id="v-plan" class="hide">
+    <h1>Plan</h1>
+    <div class="card">
+      <div class="days" id="days"></div>
+      <label for="p-name">Name this day</label>
+      <input id="p-name" maxlength="30" autocomplete="off" placeholder="e.g. Push, Legs, Rest">
+      <div style="margin-top:14px"><label>Exercises, in order</label></div>
+      <div id="p-list"></div>
+      <div class="two" style="grid-template-columns:1fr auto;margin-top:10px">
+        <input id="p-add" autocomplete="off" autocapitalize="words" placeholder="Add an exercise">
+        <button class="addset" id="p-add-go" type="button" style="width:auto;padding:11px 16px">Add</button>
+      </div>
+      <div id="p-chips" class="chips"></div>
+      <div class="small" style="margin-top:12px">Leave a day empty for a rest day. Today's plan shows at the top of the Log tab; tap an exercise to start it with your last sets filled in.</div>
     </div>
   </section>
 
@@ -189,6 +226,7 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
 <nav>
   <button id="t-log" class="on" type="button">Log</button>
   <button id="t-hist" type="button">History</button>
+  <button id="t-plan" type="button">Plan</button>
   <button id="t-friends" type="button" class="hide">Friends</button>
 </nav>
 
@@ -239,11 +277,11 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
   function clean(e){return {id:e.id,ts:e.ts,exercise:e.exercise,sets:setsOf(e),notes:e.notes||''}}
 
   // ---------- views ----------
-  var VIEWS=['auth','log','hist','friends','friend'];
+  var VIEWS=['auth','log','hist','plan','friends','friend'];
   function show(v){
     VIEWS.forEach(function(n){$('v-'+n).classList.toggle('hide',n!==v)});
     var tab=v==='friend'?'friends':v;
-    ['log','hist','friends'].forEach(function(n){$('t-'+n).classList.toggle('on',n===tab)});
+    ['log','hist','plan','friends'].forEach(function(n){$('t-'+n).classList.toggle('on',n===tab)});
     window.scrollTo(0,0);
   }
   function updateNav(){$('t-friends').classList.toggle('hide',!cloudOn)}
@@ -370,6 +408,7 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
   function renderAll(){
     sortDesc(entries);renderToday();if(menuOpen)renderMenu(false);renderLast();
     renderList($('results'),entries,$('q').value,false);renderBests($('mybests'),entries,'Personal bests');
+    renderTodayPlan();
   }
 
   // ---------- storage + cloud sync ----------
@@ -480,11 +519,11 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
     me=user;entries=lsGet(cacheKey(),[]);
     $('a-step2').classList.add('hide');
     try{localStorage.removeItem('gymlog.localonly')}catch(e){}
-    renderAll();checkMigrate();loadMine();loadProfile();loadFriends();
+    loadPlanLocal();renderAll();checkMigrate();loadMine();loadProfile();loadFriends();loadPlanCloud();
     if(!$('v-auth').classList.contains('hide'))show('log');
   }
   function onSignedOut(){
-    me=null;myProfile=null;friends=[];entries=lsGet(LEGACY,[]);renderAll();checkMigrate();
+    me=null;myProfile=null;friends=[];entries=lsGet(LEGACY,[]);loadPlanLocal();renderAll();checkMigrate();
     var skip=false;try{skip=localStorage.getItem('gymlog.localonly')==='1'}catch(e){}
     if(cloudOn&&!skip)show('auth');
   }
@@ -573,6 +612,103 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
     });
   };
 
+  // ---------- weekly plan ----------
+  var plan={},selDay=new Date().getDay(),DAYORDER=[1,2,3,4,5,6,0],DAYL=['S','M','T','W','T','F','S'];
+  function planKey(){return 'gymlog.plan.'+(me?me.id:'local')}
+  function dayPlan(d){return plan[d]||{name:'',items:[]}}
+  function planEmpty(){return !Object.keys(plan).some(function(d){return plan[d]&&plan[d].items&&plan[d].items.length})}
+  function savePlan(){
+    lsSet(planKey(),plan);
+    if(sb&&me)sb.from('plans').upsert({user_id:me.id,data:plan,updated_at:new Date().toISOString()}).then(function(r){if(r.error)setStatus('Plan saved on this phone only')},function(){});
+  }
+  function loadPlanLocal(){plan=lsGet(planKey(),{})||{}}
+  function loadPlanCloud(){
+    if(!sb||!me)return;
+    var uid=me.id;
+    sb.from('plans').select('data').eq('user_id',uid).maybeSingle().then(function(r){
+      if(r.error||!me||me.id!==uid)return;
+      if(r.data&&r.data.data&&Object.keys(r.data.data).length){plan=r.data.data;lsSet(planKey(),plan);renderPlan();renderTodayPlan()}
+      else if(!planEmpty())savePlan();
+    },function(){});
+  }
+  function lastSession(name){
+    var k=norm(name);
+    for(var i=0;i<entries.length;i++)if(norm(entries[i].exercise)===k)return entries[i];
+    return null;
+  }
+  function doneToday(name){
+    var k=norm(name),t=dayKey(Date.now());
+    return entries.some(function(e){return norm(e.exercise)===k&&dayKey(e.ts)===t});
+  }
+  function startExercise(name){
+    var l=lastSession(name);
+    $('ex').value=name;
+    rows=l?setsOf(l).map(function(s){return{w:String(s.w),r:String(s.r)}}):[{w:'',r:''}];
+    renderRows();renderLast();
+    var card=$('ex').closest('.card');if(card)card.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function renderTodayPlan(){
+    var box=$('todayplan');box.textContent='';
+    var d=new Date().getDay(),day=dayPlan(d);
+    if(planEmpty()){
+      box.classList.remove('hide');
+      box.appendChild(el('div','small','Set up a weekly plan and each day will show what to train, with your last numbers ready.'));
+      var b=el('button','addset','Build my plan');b.type='button';b.onclick=function(){openPlan()};box.appendChild(b);return;
+    }
+    if(!day.items.length){
+      box.classList.remove('hide');
+      var h=el('div','phead');h.appendChild(el('b',null,'Today: '+(day.name||'Rest day')));box.appendChild(h);
+      box.appendChild(el('div','small','Nothing planned. Log anything below if you train anyway.'));return;
+    }
+    box.classList.remove('hide');
+    var done=day.items.filter(doneToday).length,h2=el('div','phead');
+    h2.appendChild(el('b',null,'Today: '+(day.name||'Workout')));h2.appendChild(el('span',null,done+'/'+day.items.length+' done'));box.appendChild(h2);
+    day.items.forEach(function(name){
+      var dn=doneToday(name),b=el('button','prow'+(dn?' done':''));b.type='button';
+      var left=el('span'),nm=el('span','nm',name);left.appendChild(nm);
+      var l=lastSession(name);left.appendChild(el('small',null,l?'Last: '+fmtSets(setsOf(l)):'New, no history yet'));
+      b.appendChild(left);b.appendChild(el('span',dn?'tick':'go',dn?'✓':'›'));
+      b.onclick=function(){startExercise(name)};box.appendChild(b);
+    });
+  }
+  function renderPlan(){
+    var days=$('days');days.textContent='';
+    var today=new Date().getDay();
+    DAYORDER.forEach(function(d){
+      var b=el('button','daybtn'+(d===selDay?' on':'')+(d===today?' today':''),DAYL[d]);b.type='button';
+      b.appendChild(el('span','dot'+(dayPlan(d).items.length?'':' off')));
+      b.onclick=function(){selDay=d;renderPlan()};days.appendChild(b);
+    });
+    var day=dayPlan(selDay);
+    $('p-name').value=day.name||'';
+    var list=$('p-list');list.textContent='';
+    if(!day.items.length)list.appendChild(el('div','small','Rest day. Add exercises below to plan a session.'));
+    day.items.forEach(function(name,i){
+      var row=el('div','pitem');row.appendChild(el('span',null,name));
+      var x=el('button','x','×');x.type='button';x.setAttribute('aria-label','Remove');
+      x.onclick=function(){day.items.splice(i,1);commitDay(day);renderPlan()};
+      row.appendChild(x);list.appendChild(row);
+    });
+    var chips=$('p-chips');chips.textContent='';
+    var have={};day.items.forEach(function(n){have[norm(n)]=1});
+    exerciseList().filter(function(x){return !have[norm(x.name)]}).slice(0,10).forEach(function(x){
+      var c=el('button','chip','+ '+x.name);c.type='button';
+      c.onclick=function(){var dd=dayPlan(selDay);dd.items.push(x.name);commitDay(dd);renderPlan()};chips.appendChild(c);
+    });
+  }
+  function commitDay(day){plan[selDay]={name:day.name||'',items:day.items};savePlan();renderTodayPlan()}
+  function addPlanItem(){
+    var v=$('p-add').value.trim();if(!v)return;
+    var day=dayPlan(selDay);
+    if(!day.items.some(function(n){return norm(n)===norm(v)}))day.items.push(v);
+    $('p-add').value='';commitDay(day);renderPlan();
+  }
+  function openPlan(){selDay=new Date().getDay();renderPlan();show('plan')}
+  $('p-add-go').onclick=addPlanItem;
+  $('p-add').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addPlanItem()}});
+  $('p-name').addEventListener('change',function(){var day=dayPlan(selDay);day.name=$('p-name').value.trim();commitDay(day);renderPlan()});
+  $('t-plan').onclick=openPlan;
+
   // ---------- backup ----------
   $('export').onclick=function(){
     var blob=new Blob([JSON.stringify({app:'gymlog',v:2,entries:entries.map(clean)},null,1)],{type:'application/json'});
@@ -617,7 +753,7 @@ details summary::after{content:"\25BE";float:right;color:var(--mute)}
 
   updateNav();
   renderRows();
-  entries=lsGet(LEGACY,[]);renderAll();
+  entries=lsGet(LEGACY,[]);loadPlanLocal();renderAll();
   setStatus(cloudOn?'':'Saved on this phone only');
 
   if(cloudOn){

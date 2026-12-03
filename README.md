@@ -14,6 +14,8 @@ Static site (no build step). Accounts, workouts and friends live in Supabase; th
 
 Without step 5 the app still works, phone-only.
 
+Already ran an older `schema.sql`? Run just the last block ("Weekly training plan") to add the `plans` table. Until you do, plans are saved on the phone only.
+
 ## Notes
 - Supabase's built-in email sender is heavily rate limited (a few emails per hour). For more than a handful of sign-ups, add a custom SMTP provider (e.g. Resend) under Authentication > SMTP Settings.
 - Bump `CACHE` in `sw.js` whenever you change any file so phones pick up the update.
